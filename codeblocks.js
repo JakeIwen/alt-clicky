@@ -60,25 +60,45 @@ function ytShorts() {
   if (!host.includes('youtube.com')) return
   // Shorts is a native scroll-snap container (#shorts-container, y mandatory),
   // so any wheel delta, even a Magic Mouse's 1px brush, snaps to the next
-  // short. Swallow every wheel event over it and advance one short ourselves
-  // once a gesture travels SWIPE_PX. Letting a deliberate swipe through
-  // natively doesn't work: Firefox and Chrome honour preventDefault only on
-  // the first event of a wheel group and apply that to the whole group.
+  // short. Swallow every wheel event over it and step one short ourselves
+  // once a stroke travels SWIPE_PX. Stepping ourselves, rather than letting a
+  // swipe through natively once it crosses the threshold, keeps its momentum
+  // from carrying past one short and doesn't depend on how each browser
+  // treats preventDefault partway through a wheel gesture.
   const SWIPE_PX = 60
   const GESTURE_GAP_MS = 250 // momentum events arrive ~16ms apart, so a gap ends the gesture
   const LINE_PX = 16
-  let travel = 0, advanced = false, lastAt = -Infinity
+  const RISE_PX = 4
+  let travel = 0, coast = null, lastAt = -Infinity
+
+  // After a step, the rest of that swipe (finger still moving, then momentum)
+  // keeps the step's direction, and momentum only decays. So a reversal, or
+  // a delta rising well above where momentum had decayed to, is a new stroke.
+  const isNewStroke = dy => {
+    const size = Math.abs(dy)
+    if (dy && Math.sign(dy) !== coast.dir) return true
+    if (coast.low <= coast.peak / 2 && size >= 2 * coast.low + RISE_PX) return true
+    if (size > coast.peak) coast.peak = coast.low = size
+    else coast.low = Math.min(coast.low, size)
+    return false
+  }
+
   window.addEventListener('wheel', e => {
     const container = e.target.closest?.('#shorts-container')
     if (!container || e.ctrlKey) return // ctrl+wheel is pinch zoom
     e.preventDefault()
-    if (e.timeStamp - lastAt > GESTURE_GAP_MS) { travel = 0; advanced = false }
+    if (e.timeStamp - lastAt > GESTURE_GAP_MS) { travel = 0; coast = null }
     lastAt = e.timeStamp
     const unit = e.deltaMode === 1 ? LINE_PX : e.deltaMode === 2 ? container.clientHeight : 1
-    travel += e.deltaY * unit
-    if (advanced || Math.abs(travel) < SWIPE_PX) return
-    advanced = true
-    container.scrollBy({ top: Math.sign(travel) * container.clientHeight, behavior: 'smooth' })
+    const dy = e.deltaY * unit
+    if (coast && !isNewStroke(dy)) return
+    coast = null
+    travel += dy
+    if (Math.abs(travel) < SWIPE_PX) return
+    const dir = Math.sign(travel)
+    container.scrollBy({ top: dir * container.clientHeight, behavior: 'smooth' })
+    travel = 0
+    coast = { dir, peak: Math.abs(dy), low: Math.abs(dy) }
   }, { capture: true, passive: false })
 }
 
