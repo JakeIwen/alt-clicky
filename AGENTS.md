@@ -4,7 +4,7 @@ Firefox/Chrome Manifest V3 browser extension (Chrome no longer loads V2). The `c
 
 ## Where things live
 - `manifest.json`: extension metadata, permissions, and content/background script wiring.
-- `codeblocks.js`: DOM-ready initialization, per-site behavior, Alt-click mode, and filtering UI.
+- `codeblocks.js`: DOM-ready initialization, per-site behavior (including the YouTube Shorts wheel threshold), Alt-click mode, and filtering UI.
 - `jquery.min.js`: bundled jQuery loaded before the main content script.
 - `clipboard.css`: content-script styles, including the pointer highlight.
 - `background.js`, `tabStuff.js`, `jqGetSelector.js`: background entry point and browser/selector code.
@@ -20,6 +20,7 @@ Firefox/Chrome Manifest V3 browser extension (Chrome no longer loads V2). The `c
 - `test/newtab-navigation.test.js`: frame-navigation handover against a stub `browser` API.
 - `test/filter-panel.test.js`: filter panel query parsing, auto-scroll, filtering of newly loaded items, and live counts.
 - `test/reddit-nsfw.test.js`: Reddit NSFW auto-reveal against a stub `shreddit-blurred-container`.
+- `test/youtube-shorts-wheel.test.js`: YouTube Shorts wheel threshold against a stub `#shorts-container`.
 
 ## Contracts
 | Caller | Path | Owner |

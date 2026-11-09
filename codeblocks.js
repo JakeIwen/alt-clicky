@@ -14,7 +14,8 @@ $(function() {
   gt();
   qbit();
   rddt();
-  
+  ytShorts();
+
 })
 const {host, href} = location
 
@@ -53,6 +54,32 @@ function rddt() {
   })
   reveal()
   setInterval(reveal, 250)
+}
+
+function ytShorts() {
+  if (!host.includes('youtube.com')) return
+  // Shorts is a native scroll-snap container (#shorts-container, y mandatory),
+  // so any wheel delta, even a Magic Mouse's 1px brush, snaps to the next
+  // short. Swallow every wheel event over it and advance one short ourselves
+  // once a gesture travels SWIPE_PX. Letting a deliberate swipe through
+  // natively doesn't work: Firefox and Chrome honour preventDefault only on
+  // the first event of a wheel group and apply that to the whole group.
+  const SWIPE_PX = 60
+  const GESTURE_GAP_MS = 250 // momentum events arrive ~16ms apart, so a gap ends the gesture
+  const LINE_PX = 16
+  let travel = 0, advanced = false, lastAt = -Infinity
+  window.addEventListener('wheel', e => {
+    const container = e.target.closest?.('#shorts-container')
+    if (!container || e.ctrlKey) return // ctrl+wheel is pinch zoom
+    e.preventDefault()
+    if (e.timeStamp - lastAt > GESTURE_GAP_MS) { travel = 0; advanced = false }
+    lastAt = e.timeStamp
+    const unit = e.deltaMode === 1 ? LINE_PX : e.deltaMode === 2 ? container.clientHeight : 1
+    travel += e.deltaY * unit
+    if (advanced || Math.abs(travel) < SWIPE_PX) return
+    advanced = true
+    container.scrollBy({ top: Math.sign(travel) * container.clientHeight, behavior: 'smooth' })
+  }, { capture: true, passive: false })
 }
 
 function elementByText(selector, text) {
