@@ -6,6 +6,7 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "build": "node scripts/build-firefox.js",
+    "build:chromium": "node scripts/build-chromium.js",
     "install:ff": "npm run build && open -a \"Firefox Developer Edition\" web-ext-artifacts/alt-clicky.xpi"
   },
   "repository": {
