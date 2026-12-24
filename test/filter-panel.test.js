@@ -88,3 +88,19 @@ test('Auto-scroll keeps loading, filters new items, updates counts, and stops on
   await wait(window, 1100);
   assert.equal(scrolls.count, 2, 'no scrolling after the second click');
 });
+
+test('Exclude css hides matching items and survives a half-typed selector', async t => {
+  const { document, setQuery, shown } = await openFilter(t, 'keep', 'promo');
+  const badge = document.createElement('b');
+  badge.className = 'ad';
+  document.querySelectorAll('.card')[1].append(badge);
+
+  setQuery('#cssExclude', '.ad');
+  assert.deepEqual(shown(), ['keep']);
+  assert.equal(document.querySelector('#cssExcludeList').textContent, '.ad');
+
+  setQuery('#cssExclude', '.ad[');
+  assert.deepEqual(shown(), ['keep', 'promo']);
+  setQuery('#searchExclude', 'keep');
+  assert.deepEqual(shown(), ['promo']);
+});

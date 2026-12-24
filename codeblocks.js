@@ -311,6 +311,15 @@ function parseTermList(text) {
     .filter(item => item.length);
 }
 
+function isSelector(text) {
+  try {
+    document.querySelector(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 class FilterSort {
   
   constructor() {
@@ -321,7 +330,7 @@ class FilterSort {
     this.curPageNum = null;
     this.searchInclude = [];
     this.searchExclude = [];
-    this.cssExclude = [];
+    this.cssExclude = '';
     $('#searchInclude').on('change submit', (e) => {
       this.searchInclude = parseTermList(e.target.value);
       $('#searchIncludeList').text(JSON.stringify(this.searchInclude))
@@ -333,7 +342,10 @@ class FilterSort {
       this.applyFilters(this.itemEl, this.attrSelectors)
     })
     $('#cssExclude').on('change submit', (e) => {
-      this.cssExclude = $('#cssExcludeList').text();
+      // A half-typed selector would throw on every later filter pass.
+      const selector = e.target.value.trim();
+      this.cssExclude = isSelector(selector) ? selector : '';
+      $('#cssExcludeList').text(this.cssExclude);
       this.applyFilters(this.itemEl, this.attrSelectors);
     })
     $('#autoScroll').click(() => this.autoScrolling ? this.stopAutoScroll() : this.startAutoScroll())
@@ -541,7 +553,7 @@ class FilterSort {
     $(`${attrSelectors}`).show()
     const searchItems = $(itemEl).parent().children();
     $(searchItems).each((_,el) => {
-      this.cssExclude.filter(v=>v).length && $(el).find(this.cssExclude).length && $(el).hide()
+      this.cssExclude && $(el).find(this.cssExclude).length && $(el).hide()
       this.searchExclude.filter(v=>v).length && this.searchExclude.some(se => el.innerText.toLowerCase().includes(se.toLowerCase())) && $(el).hide()
       this.searchInclude.filter(v=>v).length && !this.searchInclude.every(si => {
         return (typeof si === 'string')
