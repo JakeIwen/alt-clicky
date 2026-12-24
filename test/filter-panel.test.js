@@ -104,3 +104,45 @@ test('Exclude css hides matching items and survives a half-typed selector', asyn
   setQuery('#searchExclude', 'keep');
   assert.deepEqual(shown(), ['promo']);
 });
+
+test('Exclude css accepts any selector the browser accepts', async t => {
+  const { document, setQuery, shown } = await openFilter(t, 'keep', 'promo');
+  const badge = document.createElement('b');
+  badge.setAttribute('aria-label', 'AD');
+  document.querySelectorAll('.card')[1].append(badge);
+
+  // The bundled jQuery rejects the case-insensitivity flag.
+  setQuery('#cssExclude', '[aria-label="ad" i]');
+  assert.deepEqual(shown(), ['keep']);
+  setQuery('#searchExclude', 'keep');
+  assert.deepEqual(shown(), []);
+});
+
+test('Exclude css hides only items that clearing it restores, never the panel', async t => {
+  const { window, document } = await loadContentScript(t, {
+    beforeLoad(window) {
+      window.document.body.innerHTML =
+        '<article class="card" data-id="1">one</article><article class="card">two <input></article>';
+      Object.defineProperty(window.HTMLElement.prototype, 'innerText', {
+        get() { return this.textContent; },
+      });
+    },
+  });
+  const [first, second] = document.querySelectorAll('.card');
+  first.classList.add('mouseOn');
+  document.dispatchEvent(new window.KeyboardEvent('keydown', {
+    key: 'Meta', ctrlKey: true, altKey: true, metaKey: true, bubbles: true,
+  }));
+  const setCss = value => {
+    const input = document.querySelector('#cssExclude');
+    input.value = value;
+    input.dispatchEvent(new window.Event('change', { bubbles: true }));
+  };
+  const panel = document.querySelector('#fSearch');
+
+  setCss('input');
+  assert.notEqual(panel.style.display, 'none', 'the panel holds inputs but is not a result');
+  setCss('');
+  assert.notEqual(second.style.display, 'none');
+  assert.notEqual(first.style.display, 'none');
+});

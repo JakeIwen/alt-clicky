@@ -553,7 +553,10 @@ class FilterSort {
     $(`${attrSelectors}`).show()
     const searchItems = $(itemEl).parent().children();
     $(searchItems).each((_,el) => {
-      this.cssExclude && $(el).find(this.cssExclude).length && $(el).hide()
+      // Hide only what the reset above restores, never the panel itself. The
+      // native query matches the engine isSelector validated with.
+      this.cssExclude && el.id !== 'fSearch' && $(el).is(attrSelectors) &&
+        el.querySelector(this.cssExclude) && $(el).hide()
       this.searchExclude.filter(v=>v).length && this.searchExclude.some(se => el.innerText.toLowerCase().includes(se.toLowerCase())) && $(el).hide()
       this.searchInclude.filter(v=>v).length && !this.searchInclude.every(si => {
         return (typeof si === 'string')
