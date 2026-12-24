@@ -1,7 +1,2 @@
-
-setInterval(syncBookmarks, 5000)
-
-function syncBookmarks() {
-  console.log(chrome.bookmarks);
-  debugger;
-}
+// Intentionally empty. manifest.json names this file, and the Firefox build
+// lists it after the new-tab handover scripts.

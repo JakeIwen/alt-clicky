@@ -109,10 +109,8 @@ async function ipt() {
       const val0 = $(target).val()
       if(val0.match(/ (\d\d)(\d\d)$/)) {
         $(target).val(val0.replace(/ (\d\d)(\d\d)$/, ' S$1E$2 1080p'));
-        console.log('repl4digit');
       } else if(val0.match(/ (\d)(\d\d)$/)) {
         $(target).val(val0.replace(/ (\d)(\d\d)$/, ' S0$1E$2 1080p'));
-        console.log('repl3digit');
       }
     }
   }
@@ -156,13 +154,12 @@ async function tndr() {
   const mCbk = ({target}) => {
     var $el = $(target)
     if (!selectors.some(s => $el.is(s))) return;
-    console.log(target);
     $el.remove();
   }
   
   await timeout(3000);
   const observer = attrObserver(mCbk);
-  selectors.map(s => $(s).remove().length && console.log(s));
+  selectors.forEach(s => $(s).remove());
 
 }
 
@@ -180,7 +177,6 @@ async function fcbk() {
     ]
     
     if(ads.length) {
-      console.log('removing on ad', $tgt, ads);
       $(ads).remove();
     }
   }
@@ -211,8 +207,6 @@ function initAltClick() {
       const plcHdr = wlStack.pop();
       return $(`#acy-${wlStack.length}`).replaceWith(orig);
     } 
-    
-    console.log('target: ', target);
     
     const plcHdrStg = `<i id="acy-${wlStack.length}"></i>`;
     wlStack.push($(target).after(plcHdrStg));
@@ -396,7 +390,6 @@ class FilterSort {
     let cur = $(initl);
     do {
       const numSibs = this.getNumSiblings(cur);
-      console.log({numSibs, cur});
       if (numSibs > mostSibs) {
         mostSibs = numSibs;
         elWithMostSibs = cur[0];
@@ -593,12 +586,10 @@ function initFilter() {
   $('#closefilt').click(() => initFilter())
   const filterSort = new FilterSort();
   
-  console.log('FILT INITIALIZED');
   $( document ).keydown(function(k) {
     const {altKey, metaKey, ctrlKey, key, } = k;
     if (ctrlKey && altKey && metaKey) {
       k.preventDefault()
-      console.log('keyspressed');
       filterSort.run()
     }
   } );
