@@ -3,7 +3,7 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 const EXCLUDED = new Set([
-  '.git', 'node_modules', 'firefox-dist', 'chromium-dist', 'web-ext-artifacts', 'scripts', 'test', 'img',
+  '.git', 'node_modules', 'firefox-dist', 'chromium-dist', 'web-ext-artifacts', 'scripts', 'test',
   'package.json', 'package-lock.json', 'README.md', 'AGENTS.md', 'update_ff_src.sh',
 ]);
 

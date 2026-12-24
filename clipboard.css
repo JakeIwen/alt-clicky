@@ -22,11 +22,6 @@
   cursor: pointer;
 }
 
-/* .onboarding__page,
-.onboarding,
-.onboarding-modal {
-  display: none !important;
-} */
 .sf-flash {
     display: none;
     background: #404040;

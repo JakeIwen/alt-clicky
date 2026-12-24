@@ -6,9 +6,6 @@
       "browser": true,
       "jquery": true
     },
-    "globals": {
-      "moment": true
-    },
     "parserOptions": { 
       "ecmaVersion": 2020,
       "requireConfigFile": false

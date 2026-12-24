@@ -7,7 +7,7 @@ Firefox/Chromium Manifest V3 extension. `codeblocks.js` provides per-site tweaks
 - `codeblocks.js`: DOM-ready initialization, per-site behavior (including the YouTube Shorts wheel threshold), Alt-click mode, and filtering UI.
 - `jquery.min.js`: bundled jQuery loaded before the main content script.
 - `clipboard.css`: content-script styles, including the pointer highlight.
-- `background.js`, `tabStuff.js`, `jqGetSelector.js`: background entry point and browser/selector code.
+- `background.js`: background entry point; holds no code of its own.
 - `newtab.html`, `newtab.js`: new tab page framing the dashboard; Firefox leaves its address bar empty and focused, unlike a redirect. Chromium behavior requires live verification.
 - `dashboard-url.js`: shared dashboard URL.
 - `newtab-navigation-rules.js`: frame-navigation events and dashboard-root exclusion shared by both handover paths.
@@ -15,7 +15,7 @@ Firefox/Chromium Manifest V3 extension. `codeblocks.js` provides per-site tweaks
 - `newtab-chromium.js`: Chromium-only page-side handover using `location.replace`; a frame history entry can remain behind it.
 - `scripts/stage-extension.js`: staging shared by the browser builds.
 - `scripts/build-firefox.js`, `scripts/build-chromium.js`: build-specific manifest overrides; Firefox also runs `web-ext build`.
-- `img/`: image assets; `update_ff_src.sh`: legacy Firefox source-update script.
+- `update_ff_src.sh`: legacy Firefox source-update script.
 - `package.json`, `package-lock.json`: npm dependencies and test/build/install commands.
 - `test/load-content-script.js`: fresh jsdom setup, real script loading, and native event dispatch.
 - `test/alt-click.test.js`: Alt-click DOM-event regression cases.

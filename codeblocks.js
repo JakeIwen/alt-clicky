@@ -3,10 +3,8 @@ $(function() {
   !function(n){var e={delay:50,duration:5e3};n.fn.sfFlash=function(t){var a=n.extend(e,t),d=this;n(document).on("DOMSubtreeModified",function(){d=n(d.selector),o()});var o=function(){d&&(window.setTimeout(function(){d.show().addClass("fadeInUp animated")},a.delay),window.setTimeout(function(){d.addClass("fadeOutDown animated")},a.duration))};o()}}(jQuery);
   $('.sf-flash').sfFlash()
   
-  jq()
   initAltClick();
   amzn();
-  // ebay();
   tndr();
   fcbk();
   ipt()
@@ -19,7 +17,6 @@ $(function() {
 })
 const {host, href} = location
 
-// if (window.location.host.includes('quickbase.com')) qb();
 function flmsg(msg) {
   $('body').append(`<div class="sf-flash">${msg}</div>`)
 }
@@ -102,25 +99,6 @@ function ytShorts() {
   }, { capture: true, passive: false })
 }
 
-function elementByText(selector, text) {
-  $( selector ).filter( function () {
-    return $( this ).text().toLowerCase().indexOf( text.toLowerCase() ) >= 0;
-  }).first();
-}
-
-function jq() {
-  var jqScriptTag = '<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" integrity="sha512-894YE6QWD5I59HgZOGReFYm4dnWc1Qt5NtvYSaNcOP+u1T9qYdvdihz0PPSiiqn/+/3e7Jo4EaG7TubfWGUrMQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>'
-  var devtools = function() {}
-  devtools.toString = function() {
-    if (!this.opened && $.toString().includes('[native code]')) {
-      console.log('appending jq');
-      $('head').append(jqScriptTag)
-    }
-    this.opened = true;
-  }
-  console.log('%c', devtools);
-}
-
 async function ipt() {
   if (!host.includes('iptorrents.com')) return;
   $('.tmS').remove()
@@ -137,7 +115,6 @@ async function ipt() {
         console.log('repl3digit');
       }
     }
-    // $(target).val(val0.replace(/ (\d\d)-(\d\d) $/, ' S0$1E$2 '));
   }
   $( 'input[type="search"]' ).keydown( keyDown );
 }
@@ -155,11 +132,6 @@ async function amzn() {
   $('#cm-cr-sort-dropdown').children().removeAttr('selected').last().attr('selected', true)
 }
 
-function addedObserver(cbk) {
-  const observer = new MutationObserver( (mutList) => mutList.map(m => cbk(m)) )
-  observer.observe($('body')[0], { childList: true, subtree: true });
-}
-
 function attrObserver(callback, attributeFilter) {
   const observer = new MutationObserver( (mutationsList, observer) => {
     for(const mutation of mutationsList) {
@@ -167,17 +139,6 @@ function attrObserver(callback, attributeFilter) {
     }
   })
   observer.observe($('body')[0], { attributes: true, subtree: true, attributeFilter });
-}
-
-function arriveObserver(callback, selector) {
-  const observer = new MutationObserver( () => {
-    const waldo = $(selector);
-    if (waldo.length) {
-      observer.disconnect();
-      return callback(waldo)
-    }
-  })
-  observer.observe($('body')[0], { attributes: true, subtree: true });
 }
 
 async function tndr() {
@@ -205,30 +166,6 @@ async function tndr() {
 
 }
 
-function ebay() {
-  if(!location.host.includes('ebay.com')) return;
-  hideSponsored();
-  
-  function hideSponsored(){
-    if(location.pathname.includes('/sch')) {
-      var rtx = $('.s-item__title--tagblock span[role="text"]');
-      if(rtx[0].outerText === "SPONSORED") $(rtx).closest('.s-item--watch-at-corner').remove();
-      // var roleTexts = $('.s-item__title--tagblock span[role="text"]');
-        // $(roleTexts).each(function() {
-        //   if(this.outerText !== "SPONSORED") return;
-        //   $(this).closest('.s-item--watch-at-corner').remove();
-        // })
-    }
-  }
-
-     
-    // loc.href = loc.href.replace('www.amazon.com/', 'smile.amazon.com/')
-    
-    // dropdown clicks
-
-
-}
-
 async function fcbk() {
   if(!location.host.includes('facebook.com')) return;
   
@@ -249,54 +186,6 @@ async function fcbk() {
   }
   const observer = new MutationObserver( (mutList) => mutList.map(m => cbk(m)) )
   observer.observe($('body')[0], { childList: true, subtree: true });
-  
-  $('').parent().remove();
-}
-
-function qb() {
-  
-  var actualCode = `
-    window.oldSend = window.XMLHttpRequest.prototype.send;
-    window.XMLHttpRequest.prototype.send = function (data) {
-      window.oldSend.call(this, data);
-      var qbRequest = getJsonFromUrl(this.responseURL);
-      var dataParams = getJsonFromUrl(window.location.origin + '?' + data);
-      console.log('QB Req: ', {...qbRequest, dataParams});
-    }
-
-    function getJsonFromUrl(url) {
-      if(!url) url = location.href;
-      var question = url.indexOf("?");
-      var hash = url.indexOf("#");
-      if(hash==-1 && question==-1) return {};
-      if(hash==-1) hash = url.length;
-      var query = question==-1 || hash==question+1 ? url.substring(hash) : 
-      url.substring(question+1,hash);
-      var result = {};
-      query.split("&").forEach(function(part) {
-        if(!part) return;
-        part = part.split("+").join(" "); // replace every + with space, regexp-free version
-        var eq = part.indexOf("=");
-        var key = eq>-1 ? part.substr(0,eq) : part;
-        var val = eq>-1 ? decodeURIComponent(part.substr(eq+1)) : "";
-        var from = key.indexOf("[");
-        if(from==-1) result[decodeURIComponent(key)] = val;
-        else {
-          var to = key.indexOf("]",from);
-          var index = decodeURIComponent(key.substring(from+1,to));
-          key = decodeURIComponent(key.substring(0,from));
-          if(!result[key]) result[key] = [];
-          if(!index) result[key].push(val);
-          else result[key][index] = val;
-        }
-      });
-      return result;
-    }
-  `;
-  document.documentElement.setAttribute('onreset', actualCode);
-  document.documentElement.dispatchEvent(new CustomEvent('reset'));
-  document.documentElement.removeAttribute('onreset');
-
 }
 
 function initAltClick() {
@@ -368,16 +257,6 @@ function timeout(ms) {
   return new Promise(res => setTimeout(res, ms))
 }
 
-function mode(arr, comprtr=(a,b)=>a===b){
-  return arr.sort((a,b) =>
-    arr.filter(v => comprtr(v,a)).length - arr.filter(v => comprtr(v,b)).length
-  ).pop();
-}
-
-function sameParent(a,b) {
-  return $(a).parent().is($(b).parent())
-}
-
 async function qbitTitle() {
   setInterval(() => {
     const t = document.getElementsByTagName('title')[0];
@@ -389,8 +268,6 @@ async function qbitTitle() {
     
   }, 250)
 }
-
-// mode(['pear', 'apple', 'orange', 'apple']); // apple
 
 const AUTO_SCROLL_STEP_MS = 1000;
 // About 20 s with no new items before auto-scroll decides the list has ended.
@@ -443,11 +320,9 @@ function parseTermList(text) {
 class FilterSort {
   
   constructor() {
-    this.urlList = [];
     this.pMap = {}
     this.pageIndex = 1;
     this.loadedUrls = [];
-    this.options = {};
     this.initComplete = false;
     this.curPageNum = null;
     this.searchInclude = [];
@@ -497,7 +372,7 @@ class FilterSort {
   
   getClassSelector = (el) => {
     if (!el.className) return '';
-    return '.' + el.className.split(' ')[0] //.join('.')
+    return '.' + el.className.split(' ')[0]
   }
   
   run() {
@@ -511,14 +386,11 @@ class FilterSort {
     const cSelec = classes.length ? `.${classes[0]}` : '';
     return $source
       .siblings(`${tagName}${cSelec}`)
-      // .not('[id]')
       .not('[cel_widget_id]')
       .length;
-    // return $source.siblings(tagName).length;
   }
 
   getItemElement = (initl) => {
-    // let cur = document.elementFromPoint(parseInt(x),parseInt(y))
     let elWithMostSibs = null;
     let mostSibs = 0;
     let cur = $(initl);
@@ -534,19 +406,6 @@ class FilterSort {
     return elWithMostSibs;
   }
   
-  // function pn() {
-  //   var n;
-  //   var uri = window.location.href.split('#')[0].replace(new RegExp(`.*${location.host}?/`), '');
-  //   if (uri.match(/^\d{1,3}$/)) {n = uri.match(/^\d+$/)}
-  //   else {
-  //     var match = uri.match(/(?:(page|pg|p)\w*=)(\d{1,3})/i);
-  //     var pNum = match ? match[2] : uri.match(/(\W|_)(\d{1,3})$/)[2];
-  //     n = (pNum ? parseInt(pNum) : 0).toString();
-  //   }
-  //   location.href.replace(new RegExp(`(${n})(\W|$)`), (_,nm,d) => (parseInt(nm) + 1) + d);
-  //   // location.href = location.href.replace(new RegExp(`(${n})(\W|$)`), ([_,nm,d]) => (parseInt(nm) + 1) + d);
-  // }
-  // 
   parsePageNum = (uri=location.href) => {
     try {
       uri = uri.split('#')[0].replace(location.host, '');
@@ -597,8 +456,6 @@ class FilterSort {
     }
     return pMap;
   }
-  
-  // pairs = s.match(/\[.*\]/g).map(s => '[' + s.slice(1,-1).split(',').map(z => `"${z.trim()}"`).join(',') + ']')
   
   addPageResults = (uri) => {
     if (this.loadedUrls.includes(uri)) return console.log('already included', uri);
@@ -689,7 +546,6 @@ class FilterSort {
 
   applyFilters = (itemEl, attrSelectors) => {
     $(`${attrSelectors}`).show()
-    // const searchItems = $(itemEl).parent().parent().find(`${attrSelectors}`);
     const searchItems = $(itemEl).parent().children();
     $(searchItems).each((_,el) => {
       this.cssExclude.filter(v=>v).length && $(el).find(this.cssExclude).length && $(el).hide()
@@ -748,13 +604,3 @@ function initFilter() {
   } );
   
 }
-
-// $( document ).keydown(function(k) {
-//   console.log(k);
-//   const {altKey, metaKey, ctrlKey, keyCode} = k;
-//   if (altKey && ctrlKey && keyCode === 66) {
-//     k.preventDefault()
-//     console.log(chrome.bookmarks);
-//     debugger;
-//   }
-// } );
